@@ -109,6 +109,7 @@ export async function POST(request: NextRequest) {
           referenceNumber: analysis.referenceNumber,
           summary: analysis.summary,
           confidence: analysis.confidence,
+          extractedFields: analysis.extractedFields.length > 0 ? JSON.stringify(analysis.extractedFields) : null,
           aiResponse: JSON.stringify(analysis),
           status: "completed",
         },

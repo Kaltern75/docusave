@@ -1,0 +1,66 @@
+// Docusave - Document scanning and management system
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Document {
+  id            String   @id @default(cuid())
+  fileName      String
+  filePath      String
+  mimeType      String
+  fileSize      Int
+
+  // AI-extracted fields
+  documentType  String   // bill, receipt, letter, statement, invoice, etc.
+  businessName  String?
+  date          DateTime?
+  amount        Float?
+  currency      String?
+
+  // Additional extracted fields
+  referenceNumber String?
+  summary         String?
+
+  // AI confidence score (0-100)
+  confidence      Int      @default(50)
+
+  // Full extracted text for searching
+  extractedText String
+
+  // Raw AI response for debugging
+  aiResponse    String?
+
+  // Additional AI extracted fields as JSON
+  extractedFields String?
+
+  // Processing status
+  status        String   @default("pending") // pending, processing, completed, failed
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model DocumentType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String?  // Optional color for UI badges (hex)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model UserSettings {
+  id             String  @id @default("default")
+  // Reference data for OCR/LLM correction (one value per line)
+  referenceData  String  @default("")
+  // rclone remote path for cloud backup (e.g., "gdrive-crypt:docusave-backup")
+  rcloneRemote   String  @default("")
+  // Last cloud backup timestamp
+  lastCloudBackup DateTime?
+  updatedAt      DateTime @updatedAt
+}
